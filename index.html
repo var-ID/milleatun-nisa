@@ -1,0 +1,1430 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Milleatun Nisa — Islamic Visual &amp; Reflection Viewfinder</title>
+  <style>
+    :root {
+      --bg: #080c0a;
+      --surface: #0f1613;
+      --surface-2: #16201c;
+      --ink: #f4f1ea;
+      --muted: #9aa6a0;
+      --line: rgba(244, 241, 234, 0.14);
+      --gold: #e6b84c;
+      --emerald: #26a673;
+      --rec: #ff3b30;
+      --topbar-bg: rgba(8, 12, 10, 0.88);
+      --dock-bg: rgba(11, 16, 14, 0.94);
+      --track-bg: rgba(244, 241, 234, 0.16);
+      --glow-gold: rgba(230, 184, 76, 0.13);
+      --glow-emerald: rgba(38, 166, 115, 0.11);
+    }
+
+    [data-theme="light"] {
+      --bg: #f5f2eb;
+      --surface: #ffffff;
+      --surface-2: #eae5d9;
+      --ink: #111714;
+      --muted: #536059;
+      --line: rgba(17, 23, 20, 0.14);
+      --gold: #b07f12;
+      --emerald: #167a52;
+      --rec: #d6281e;
+      --topbar-bg: rgba(245, 242, 235, 0.9);
+      --dock-bg: rgba(237, 232, 222, 0.95);
+      --track-bg: rgba(17, 23, 20, 0.14);
+      --glow-gold: rgba(176, 127, 18, 0.11);
+      --glow-emerald: rgba(22, 122, 82, 0.09);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--ink);
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      line-height: 1.58;
+      padding-bottom: 88px;
+      overflow-x: hidden;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+
+    .mono {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      letter-spacing: 0.04em;
+    }
+
+    .arabic {
+      font-family: "Traditional Arabic", "Geeza Pro", "Amiri", serif;
+      direction: rtl;
+    }
+
+    /* Top Viewfinder Bar */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 11px 20px;
+      background: var(--topbar-bg);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--line);
+      font-size: 12px;
+    }
+
+    .rec-group {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .rec-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--rec);
+      font-weight: 700;
+    }
+
+    .rec-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--rec);
+      animation: blink 1.2s infinite;
+    }
+
+    @keyframes blink {
+      0%, 49% { opacity: 1; }
+      50%, 100% { opacity: 0.2; }
+    }
+
+    .nav-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+    }
+
+    .nav-links a {
+      color: var(--muted);
+      text-decoration: none;
+      transition: color 0.2s;
+    }
+
+    .nav-links a:hover {
+      color: var(--ink);
+    }
+
+    .header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .chip-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: var(--surface);
+      color: var(--ink);
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: border-color 0.2s, background-color 0.2s;
+    }
+
+    .chip-btn:hover {
+      border-color: var(--gold);
+    }
+
+    .chip-btn.is-on {
+      border-color: var(--emerald);
+      color: var(--emerald);
+    }
+
+    .btn-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 15px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: var(--gold);
+      color: #090d0b;
+      font-weight: 700;
+      font-size: 12px;
+      text-decoration: none;
+      cursor: pointer;
+    }
+
+    .btn-ghost {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 16px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: transparent;
+      color: var(--ink);
+      text-decoration: none;
+      font-size: 13px;
+      cursor: pointer;
+    }
+
+    .container {
+      max-width: 1140px;
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+
+    /* Hero */
+    .hero {
+      padding: 44px 0 34px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .viewfinder-box {
+      position: relative;
+      border: 1px solid var(--line);
+      background:
+        radial-gradient(circle at 86% 18%, var(--glow-gold), transparent 46%),
+        radial-gradient(circle at 14% 86%, var(--glow-emerald), transparent 50%),
+        var(--surface);
+      padding: 38px 28px;
+      border-radius: 10px;
+    }
+
+    .vf-corner {
+      position: absolute;
+      width: 20px;
+      height: 20px;
+      border-color: var(--gold);
+      opacity: 0.8;
+    }
+
+    .vf-tl { top: 12px; left: 12px; border-top: 2px solid; border-left: 2px solid; }
+    .vf-tr { top: 12px; right: 12px; border-top: 2px solid; border-right: 2px solid; }
+    .vf-bl { bottom: 12px; left: 12px; border-bottom: 2px solid; border-left: 2px solid; }
+    .vf-br { bottom: 12px; right: 12px; border-bottom: 2px solid; border-right: 2px solid; }
+
+    .bismillah {
+      font-size: clamp(1.55rem, 3.3vw, 2.3rem);
+      color: var(--gold);
+      margin-bottom: 8px;
+    }
+
+    .hero h1 {
+      font-size: clamp(2.3rem, 6vw, 4.4rem);
+      line-height: 0.98;
+      letter-spacing: -0.025em;
+      text-transform: uppercase;
+      margin: 10px 0 14px;
+    }
+
+    .hero-sub {
+      max-width: 680px;
+      color: var(--muted);
+      font-size: 1.02rem;
+      margin-bottom: 24px;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    /* Marquee */
+    .marquee {
+      overflow: hidden;
+      border-bottom: 1px solid var(--line);
+      background: var(--surface-2);
+      padding: 12px 0;
+      font-size: 12px;
+    }
+
+    .marquee-track {
+      display: flex;
+      width: max-content;
+      gap: 28px;
+      animation: marquee 24s linear infinite;
+    }
+
+    @keyframes marquee {
+      from { transform: translateX(0); }
+      to { transform: translateX(-50%); }
+    }
+
+    /* Sections */
+    section {
+      padding: 54px 0;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .sec-head {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 12px;
+      margin-bottom: 22px;
+    }
+
+    .sec-head h2 {
+      font-size: clamp(1.45rem, 3vw, 2.1rem);
+      text-transform: uppercase;
+      letter-spacing: -0.02em;
+    }
+
+    /* Featured Showreel Player (Muted Video + Ambient Synth) */
+    .reel-shell {
+      display: grid;
+      grid-template-columns: 1.35fr 1fr;
+      gap: 18px;
+      border: 1px solid var(--line);
+      background: var(--surface);
+      border-radius: 10px;
+      padding: 18px;
+    }
+
+    @media (max-width: 820px) {
+      .reel-shell {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .reel-screen {
+      position: relative;
+      aspect-ratio: 16 / 10;
+      border-radius: 8px;
+      overflow: hidden;
+      border: 1px solid var(--line);
+      background:
+        radial-gradient(circle at 75% 25%, rgba(230, 184, 76, 0.2), transparent 50%),
+        linear-gradient(155deg, #131c18, #0c110f);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 16px;
+      color: #f4f1ea;
+    }
+
+    .reel-screen video {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: none;
+    }
+
+    .reel-screen.video-active video {
+      display: block;
+    }
+
+    .reel-hud {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11px;
+      background: rgba(8, 12, 10, 0.62);
+      padding: 6px 10px;
+      border-radius: 6px;
+    }
+
+    .reel-center-fallback {
+      position: relative;
+      z-index: 2;
+      margin: auto;
+      text-align: center;
+      max-width: 400px;
+      padding: 12px;
+      background: rgba(8, 12, 10, 0.56);
+      border-radius: 8px;
+    }
+
+    .reel-screen.video-active .reel-center-fallback {
+      display: none;
+    }
+
+    .reel-info {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .badge-muted {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      border: 1px solid rgba(38, 166, 115, 0.4);
+      color: var(--emerald);
+      background: rgba(38, 166, 115, 0.08);
+      width: fit-content;
+    }
+
+    .reel-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    /* Reflections Grid */
+    .ref-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 14px;
+    }
+
+    .ref-card {
+      border: 1px solid var(--line);
+      background: var(--surface);
+      padding: 20px;
+      border-radius: 8px;
+    }
+
+    .ref-arabic {
+      font-size: 1.3rem;
+      color: var(--gold);
+      margin-bottom: 8px;
+    }
+
+    .ref-title {
+      font-weight: 700;
+      font-size: 15px;
+      margin-bottom: 6px;
+    }
+
+    .ref-body {
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    /* Filter & Curated 12 Clips */
+    .filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 20px;
+    }
+
+    .filter-btn {
+      padding: 7px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: transparent;
+      color: var(--muted);
+      font-size: 12px;
+      cursor: pointer;
+    }
+
+    .filter-btn.active {
+      background: var(--ink);
+      color: var(--bg);
+      border-color: var(--ink);
+      font-weight: 700;
+    }
+
+    .clips-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(265px, 1fr));
+      gap: 16px;
+    }
+
+    .clip-card {
+      border: 1px solid var(--line);
+      background: var(--surface);
+      border-radius: 8px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: transform 0.2s ease, border-color 0.2s ease;
+    }
+
+    .clip-card:hover {
+      transform: translateY(-2px);
+      border-color: var(--gold);
+    }
+
+    .clip-poster {
+      position: relative;
+      aspect-ratio: 16 / 10;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      background:
+        radial-gradient(circle at 82% 20%, rgba(230, 184, 76, 0.16), transparent 50%),
+        linear-gradient(160deg, var(--surface-2), var(--surface));
+      border-bottom: 1px solid var(--line);
+    }
+
+    .clip-poster video {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: none;
+    }
+
+    .clip-poster.has-video video {
+      display: block;
+    }
+
+    .poster-tag {
+      position: relative;
+      z-index: 2;
+      width: fit-content;
+      padding: 4px 8px;
+      border-radius: 5px;
+      font-size: 11px;
+      background: rgba(8, 12, 10, 0.68);
+      color: #f4f1ea;
+    }
+
+    .clip-body {
+      padding: 15px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      flex: 1;
+    }
+
+    .clip-cat {
+      font-size: 11px;
+      color: var(--gold);
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .clip-title {
+      font-weight: 700;
+      font-size: 15.5px;
+      margin-bottom: 6px;
+    }
+
+    .clip-desc {
+      font-size: 12.5px;
+      color: var(--muted);
+      margin-bottom: 12px;
+    }
+
+    .clip-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11.5px;
+      color: var(--muted);
+      border-top: 1px solid var(--line);
+      padding-top: 10px;
+    }
+
+    .mini-btn {
+      padding: 5px 11px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: var(--surface-2);
+      color: var(--ink);
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    /* Raw vs Final Grading Comparison */
+    .compare-stage {
+      --split: 50%;
+      position: relative;
+      aspect-ratio: 16 / 9;
+      max-height: 490px;
+      width: 100%;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      overflow: hidden;
+      user-select: none;
+      touch-action: none;
+      cursor: ew-resize;
+      background: #121715;
+      color: #f4f1ea;
+    }
+
+    .compare-layer {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 20px;
+    }
+
+    .layer-final {
+      background:
+        radial-gradient(circle at 75% 30%, rgba(230, 184, 76, 0.34), transparent 45%),
+        radial-gradient(circle at 25% 75%, rgba(38, 166, 115, 0.25), transparent 50%),
+        linear-gradient(135deg, #131c18 0%, #1f1b13 55%, #0d1210 100%);
+      filter: contrast(1.08) saturate(1.16);
+    }
+
+    .layer-raw {
+      background: linear-gradient(135deg, #3a3e3c 0%, #4b4f4d 55%, #313533 100%);
+      filter: contrast(0.76) saturate(0.45) brightness(1.05);
+      clip-path: inset(0 calc(100% - var(--split)) 0 0);
+    }
+
+    .layer-badge {
+      padding: 4px 10px;
+      border-radius: 4px;
+      font-size: 11px;
+      font-weight: 700;
+      border: 1px solid rgba(244, 241, 234, 0.22);
+      background: rgba(8, 12, 10, 0.72);
+    }
+
+    .layer-raw .layer-badge {
+      align-self: flex-start;
+      color: #b8c0bc;
+    }
+
+    .layer-final .layer-badge {
+      align-self: flex-end;
+      color: #e6b84c;
+      border-color: rgba(230, 184, 76, 0.45);
+    }
+
+    .frame-center {
+      margin: auto;
+      text-align: center;
+      max-width: 460px;
+    }
+
+    .frame-center h3 {
+      font-size: clamp(1.2rem, 2.6vw, 1.75rem);
+      margin-bottom: 6px;
+    }
+
+    .frame-center p {
+      font-size: 13px;
+      color: rgba(244, 241, 234, 0.85);
+    }
+
+    .compare-divider {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: var(--split);
+      transform: translateX(-50%);
+      width: 2px;
+      background: #f4f1ea;
+      pointer-events: none;
+      z-index: 4;
+    }
+
+    .compare-handle {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background: #e6b84c;
+      color: #080c0a;
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 13px;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.5);
+    }
+
+    .compare-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-top: 12px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    /* Modal Preview */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 70;
+      background: rgba(0, 0, 0, 0.8);
+      display: none;
+      place-items: center;
+      padding: 20px;
+    }
+
+    .modal-backdrop.open {
+      display: grid;
+    }
+
+    .modal-box {
+      width: 100%;
+      max-width: 680px;
+      background: var(--surface);
+      color: var(--ink);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 22px;
+    }
+
+    .modal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .modal-video-wrap {
+      aspect-ratio: 16 / 9;
+      background: var(--surface-2);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      overflow: hidden;
+      display: grid;
+      place-items: center;
+      padding: 18px;
+      text-align: center;
+      margin-bottom: 14px;
+    }
+
+    .modal-video-wrap video {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: none;
+    }
+
+    .modal-video-wrap.playing video {
+      display: block;
+    }
+
+    .modal-video-wrap.playing .modal-fallback {
+      display: none;
+    }
+
+    /* Timeline Dock */
+    .timeline-dock {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 50;
+      background: var(--dock-bg);
+      backdrop-filter: blur(12px);
+      border-top: 1px solid var(--line);
+      padding: 10px 20px;
+    }
+
+    .timeline-inner {
+      max-width: 1140px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      align-items: center;
+      gap: 14px;
+      font-size: 12px;
+    }
+
+    .track-wrap {
+      position: relative;
+      height: 24px;
+      display: flex;
+      align-items: center;
+      cursor: pointer;
+    }
+
+    .track-line {
+      width: 100%;
+      height: 4px;
+      background: var(--track-bg);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .track-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--gold);
+    }
+
+    .marker {
+      position: absolute;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--emerald);
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar mono">
+    <div class="rec-group">
+      <span class="rec-badge"><span class="rec-dot"></span>REC</span>
+      <span id="tcTop">00:00:00:00</span>
+      <span>MILLEATUN NISA</span>
+    </div>
+    <nav class="nav-links">
+      <a href="#featured">[SHOWREEL]</a>
+      <a href="#reflections">[TADABBUR]</a>
+      <a href="#archive">[12 KLIP]</a>
+      <a href="#grading">[RAW → FINAL]</a>
+    </nav>
+    <div class="header-actions">
+      <button type="button" id="ambientBtn" class="chip-btn mono" aria-pressed="false">
+        ♪ AMBIENT: OFF
+      </button>
+      <button type="button" id="themeToggle" class="chip-btn mono" aria-pressed="false">
+        ☀ LIGHT
+      </button>
+      <a href="#archive" class="btn-pill">Lihat Arsip</a>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <div class="viewfinder-box">
+        <span class="vf-corner vf-tl"></span>
+        <span class="vf-corner vf-tr"></span>
+        <span class="vf-corner vf-bl"></span>
+        <span class="vf-corner vf-br"></span>
+        <div class="bismillah arabic">بِسْمِ اللَّهِ الرَّحْمَنِ الرَّحِيمِ</div>
+        <p class="mono" style="font-size: 12px; color: var(--muted);">ISLAMIC VISUAL JOURNAL · DOA, REFLEKSI &amp; JEJAK LANGKAH</p>
+        <h1>Milleatun Nisa</h1>
+        <p class="hero-sub">
+          Ruang dokumentasi visual bernuansa Islami—merangkai doa harian, catatan penguat hati, potret kebersamaan, serta ketenangan alam dan senja dalam tampilan <em>viewfinder</em> yang tenang dan berkarakter.
+        </p>
+        <div class="hero-actions">
+          <a href="#archive" class="btn-pill">Jelajahi 12 Klip Pilihan</a>
+          <button type="button" id="heroAmbientBtn" class="btn-ghost">♪ Putar Musik Latar Tenang</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div class="marquee mono">
+    <div class="marquee-track">
+      <span>● MILLEATUN NISA</span>
+      <span>● اللَّهُمَّ بَارِكْ</span>
+      <span>● يَا حَيُّ يَا قَيُّومُ بِرَحْمَتِكَ نَسْتَغِيثُ</span>
+      <span>● لَأَجْلِكَ يَا رَبِّي نَسْعَى</span>
+      <span>● TADABBUR &amp; CATATAN HATI</span>
+      <span>● MILLEATUN NISA</span>
+      <span>● اللَّهُمَّ بَارِكْ</span>
+      <span>● يَا حَيُّ يَا قَيُّومُ بِرَحْمَتِكَ نَسْتَغِيثُ</span>
+      <span>● لَأَجْلِكَ يَا رَبِّي نَسْعَى</span>
+      <span>● TADABBUR &amp; CATATAN HATI</span>
+    </div>
+  </div>
+
+  <main class="container">
+    <!-- Featured Reel (Video Muted + Ambient Audio) -->
+    <section id="featured">
+      <div class="sec-head">
+        <h2>Featured Reel · Milleatun Nisa</h2>
+        <span class="mono" style="font-size: 12px; color: var(--muted);">VIDEO AUTO-MUTED · AMBIENT AUDIO READY</span>
+      </div>
+
+      <div class="reel-shell">
+        <div class="reel-screen" id="reelScreen">
+          <video id="reelVideo" muted loop playsinline></video>
+          <div class="reel-hud mono">
+            <span id="reelHudTitle">01 · DOA: YA HAYYU YA QAYYUM</span>
+            <span>AUDIO: MUTED</span>
+          </div>
+          <div class="reel-center-fallback">
+            <div class="arabic" style="font-size: 1.4rem; color: #e6b84c; margin-bottom: 6px;">
+              يَا حَيُّ يَا قَيُّومُ بِرَحْمَتِكَ نَسْتَغِيثُ
+            </div>
+            <p style="font-size: 12.5px; color: #d8dfd9;">
+              Simpan file video di folder yang sama dengan HTML ini untuk melihat tayangan visual tanpa suara asli (otomatis di-mute).
+            </p>
+          </div>
+        </div>
+
+        <div class="reel-info">
+          <div>
+            <span class="badge-muted mono">● SUARA ASLI VIDEO DIMATIKAN (MUTED)</span>
+            <h3 style="font-size: 1.35rem; margin: 12px 0 8px;">Narasi Visual &amp; Ketenangan</h3>
+            <p style="font-size: 13.5px; color: var(--muted);">
+              Seluruh pemutar video di halaman ini diatur <strong>bisu (muted)</strong> secara bawaan agar Anda bisa menikmati visualnya dengan iringan musik ambient bernuansa lembut (*Hijaz / Pentatonic pad*) yang dihasilkan langsung dari browser tanpa perlu file MP3 tambahan.
+            </p>
+          </div>
+          <div class="reel-controls">
+            <button type="button" class="btn-pill" id="toggleAmbientCard">♪ Hidupkan Musik Ambient</button>
+            <button type="button" class="btn-ghost" id="nextReelBtn">Ganti Klip Sorotan ↻</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Tadabbur & Reflections -->
+    <section id="reflections">
+      <div class="sec-head">
+        <h2>Untaian Doa &amp; Catatan</h2>
+        <span class="mono" style="font-size: 12px; color: var(--muted);">INTISARI DARI 12 KLIP</span>
+      </div>
+
+      <div class="ref-grid">
+        <article class="ref-card">
+          <div class="ref-arabic arabic">يَا حَيُّ يَا قَيُّومُ بِرَحْمَتِكَ نَسْتَغِيثُ</div>
+          <div class="ref-title">Bersandar pada Rahmat-Nya</div>
+          <p class="ref-body">Memohon kepada Allah Yang Maha Hidup lagi Maha Berdiri Sendiri agar memperbaiki seluruh urusan dan tidak menyerahkannya kepada diri sendiri.</p>
+        </article>
+        <article class="ref-card">
+          <div class="ref-arabic arabic">لَأَجْلِكَ يَا رَبِّي نَسْعَى</div>
+          <div class="ref-title">Melangkah Menebar Cahaya</div>
+          <p class="ref-body">Setiap langkah di ruang belajar dan kehidupan diniatkan semata-mata mencari ridha Allah serta menjaga cahaya kebaikan tetap menyala.</p>
+        </article>
+        <article class="ref-card">
+          <div class="ref-arabic arabic">اللَّهُمَّ بَارِكْ</div>
+          <div class="ref-title">Pelan, Tenang &amp; Penuh Syukur</div>
+          <p class="ref-body">Tidak harus selalu terburu-buru; ada kalanya langkah pelan dan jeda sejenak justru menjaga hati tetap jernih dalam bertumbuh.</p>
+        </article>
+      </div>
+    </section>
+
+    <!-- Curated 12 Clips -->
+    <section id="archive">
+      <div class="sec-head">
+        <h2>Galeri 12 Klip · Milleatun Nisa</h2>
+        <span class="mono" style="font-size: 12px; color: var(--muted);">URUTAN TERKURASI · VIDEO MUTED</span>
+      </div>
+
+      <div class="filters mono" id="filterBar">
+        <button class="filter-btn active" data-cat="All">Semua (12)</button>
+        <button class="filter-btn" data-cat="Doa & Nasyid">Doa &amp; Nasyid</button>
+        <button class="filter-btn" data-cat="Catatan & Refleksi">Catatan &amp; Refleksi</button>
+        <button class="filter-btn" data-cat="Potret & Kebersamaan">Potret &amp; Kebersamaan</button>
+        <button class="filter-btn" data-cat="Alam & Senja">Alam &amp; Senja</button>
+      </div>
+
+      <div class="clips-grid" id="clipsGrid"></div>
+    </section>
+
+    <!-- Raw vs Final Slider -->
+    <section id="grading">
+      <div class="sec-head">
+        <h2>Editor's Cut · Raw → Final</h2>
+        <span class="mono" style="font-size: 12px; color: var(--muted);">GESER / KLIK / PANAH KIRI-KANAN</span>
+      </div>
+
+      <div
+        class="compare-stage"
+        id="compareStage"
+        tabindex="0"
+        role="slider"
+        aria-label="Perbandingan tampilan Raw dan Final"
+        aria-valuemin="0"
+        aria-valuemax="100"
+        aria-valuenow="50"
+      >
+        <div class="compare-layer layer-final">
+          <span class="layer-badge mono">FINAL · EMERALD &amp; WARM GOLD</span>
+          <div class="frame-center">
+            <h3>Sentuhan Hangat &amp; Teduh</h3>
+            <p>Menonjolkan cahaya senja, nuansa arsitektur masjid, dan keterbacaan teks doa dengan kontras yang lembut.</p>
+          </div>
+          <div class="mono" style="font-size: 11px; text-align: right; color: #e6b84c;">MILLEATUN NISA · COLOR PRESET</div>
+        </div>
+
+        <div class="compare-layer layer-raw">
+          <span class="layer-badge mono">RAW · UNGRADED</span>
+          <div class="frame-center">
+            <h3>Tampilan Mentah</h3>
+            <p>Saturasi netral dan kontras datar sebelum penyesuaian warna.</p>
+          </div>
+          <div class="mono" style="font-size: 11px; color: #b8c0bc;">ORIGINAL FOOTAGE</div>
+        </div>
+
+        <div class="compare-divider">
+          <div class="compare-handle" aria-hidden="true">↔</div>
+        </div>
+      </div>
+
+      <div class="compare-toolbar mono">
+        <span id="splitReadout">SPLIT: 50% RAW / 50% FINAL</span>
+        <div style="display: flex; gap: 8px;">
+          <button type="button" class="filter-btn" data-preset="25">25%</button>
+          <button type="button" class="filter-btn active" data-preset="50">50%</button>
+          <button type="button" class="filter-btn" data-preset="75">75%</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Modal Preview (Video Always Muted) -->
+  <div class="modal-backdrop" id="clipModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-box">
+      <div class="modal-head">
+        <div>
+          <div class="mono" id="modalFile" style="font-size: 11px; color: var(--gold);"></div>
+          <h3 id="modalTitle" style="font-size: 18px;"></h3>
+        </div>
+        <button type="button" class="mini-btn mono" id="closeModal">✕ TUTUP</button>
+      </div>
+      <div class="modal-video-wrap" id="modalVideoWrap">
+        <video id="modalVideo" muted loop playsinline></video>
+        <div class="modal-fallback" id="modalFallback"></div>
+      </div>
+      <div style="display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;">
+        <p id="modalSummary" style="font-size: 13.5px; color: var(--muted); flex: 1;"></p>
+        <span class="badge-muted mono">AUDIO VIDEO: MUTED</span>
+      </div>
+    </div>
+  </div>
+
+  <footer class="timeline-dock mono">
+    <div class="timeline-inner">
+      <span id="tcBottom">00:00:00:00</span>
+      <div class="track-wrap" id="scrubTrack" title="Klik untuk lompat posisi halaman">
+        <div class="track-line">
+          <div class="track-fill" id="scrubFill"></div>
+        </div>
+        <span class="marker" style="left: 20%;"></span>
+        <span class="marker" style="left: 52%;"></span>
+        <span class="marker" style="left: 84%;"></span>
+      </div>
+      <span id="scrollPct">0%</span>
+    </div>
+  </footer>
+
+  <script>
+    // Urutan terkurasi: pembuka doa -> refleksi & langkah -> potret & kebersamaan -> penutup senja & pantai
+    const CLIPS = [
+      {
+        file: "video_3.mp4",
+        title: "Doa: Ya Hayyu Ya Qayyum",
+        cat: "Doa & Nasyid",
+        duration: "00:23",
+        summary: "Pembuka bernuansa arsitektur masjid & kampus dengan doa memohon rahmat dan perbaikan seluruh urusan."
+      },
+      {
+        file: "video_2.mp4",
+        title: "Nasyid: Li Ajlika Ya Rabbi Nas'a",
+        cat: "Doa & Nasyid",
+        duration: "00:21",
+        summary: "Melangkah dengan niat tulus karena Allah dan menyebarkan cahaya petunjuk di setiap langkah."
+      },
+      {
+        file: "video_2026-11-28_19-18-23.mp4",
+        title: "Lorong Cahaya & Monokrom",
+        cat: "Catatan & Refleksi",
+        duration: "00:52",
+        summary: "Perjalanan menyusuri lorong menuju cahaya dengan nuansa hangat dan monokrom yang kontemplatif."
+      },
+      {
+        file: "video_2026-11-28_19-20-10.mp4",
+        title: "Notas Hati & Ruang Baca",
+        cat: "Catatan & Refleksi",
+        duration: "00:15",
+        summary: "Catatan refleksi tentang ketenangan batin, menjaga diri, dan momen membaca di antara rak buku."
+      },
+      {
+        file: "video_1.mp4",
+        title: "Catatan Malam: Pelan Bertumbuh",
+        cat: "Catatan & Refleksi",
+        duration: "00:22",
+        summary: "Pengingat lembut bahwa tidak apa-apa berjalan pelan dan berhenti sejenak untuk menata hati."
+      },
+      {
+        file: "video_2026-11-28_19-20-20.mp4",
+        title: "Selasar & Bingkai Bunga",
+        cat: "Potret & Kebersamaan",
+        duration: "00:33",
+        summary: "Potret di selasar masjid bernuansa hangat dengan bingkai bunga dan doa اللهم بارك."
+      },
+      {
+        file: "video_2026-11-28_19-20-07.mp4",
+        title: "Jejak di Ruang Belajar",
+        cat: "Potret & Kebersamaan",
+        duration: "00:20",
+        summary: "Potret keseharian di ruang kelas dengan hiasan bunga lembut dan doa keberkahan."
+      },
+      {
+        file: "video_2026-11-28_19-20-13.mp4",
+        title: "Kebersamaan di Aula",
+        cat: "Potret & Kebersamaan",
+        duration: "00:22",
+        summary: "Momen hangat kebersamaan di aula/masjid yang dirangkai dalam kolase penuh syukur."
+      },
+      {
+        file: "video_2026-11-28_19-20-16.mp4",
+        title: "Sudut Pelataran Klasik",
+        cat: "Potret & Kebersamaan",
+        duration: "00:17",
+        summary: "Kolase tiga bingkai bernuansa vintage di depan bangunan berarsitektur klasik."
+      },
+      {
+        file: "video_2026-11-28_19-20-03.mp4",
+        title: "Kolase Senja & Alam",
+        cat: "Alam & Senja",
+        duration: "00:23",
+        summary: "Empat potongan langit senja, hamparan hijau, dan pantulan cahaya di tepi air."
+      },
+      {
+        file: "video_4.mp4",
+        title: "Montase Perjalanan Senja",
+        cat: "Alam & Senja",
+        duration: "00:19",
+        summary: "Transisi cepat suasana perjalanan menuju senja di tepi pantai dengan aksen اللهم بارك."
+      },
+      {
+        file: "video_5.mp4",
+        title: "Ombak Tenang di Tepi Pantai",
+        cat: "Alam & Senja",
+        duration: "00:16",
+        summary: "Penutup yang menenangkan: debur ombak landai di tepi pantai berpasir saat cahaya hangat."
+      }
+    ];
+
+    const clipsGrid = document.getElementById("clipsGrid");
+    const filterBar = document.getElementById("filterBar");
+
+    function renderClips(cat) {
+      const list = cat === "All" ? CLIPS : CLIPS.filter((item) => item.cat === cat);
+      clipsGrid.innerHTML = list.map((clip, i) => `
+        <article class="clip-card">
+          <div class="clip-poster" data-poster-file="${clip.file}">
+            <video muted loop playsinline preload="metadata"></video>
+            <div class="poster-tag mono">SCENE ${String(i + 1).padStart(2, "0")} · ${clip.duration}</div>
+            <div class="poster-tag mono" style="font-size: 10px; opacity: 0.88;">${clip.file}</div>
+          </div>
+          <div class="clip-body">
+            <div>
+              <div class="clip-cat mono">${clip.cat.toUpperCase()}</div>
+              <div class="clip-title">${clip.title}</div>
+              <p class="clip-desc">${clip.summary}</p>
+            </div>
+            <div class="clip-foot mono">
+              <span>MUTED · ${clip.duration}</span>
+              <button type="button" class="mini-btn" data-open-clip="${clip.file}">▶ Lihat Klip</button>
+            </div>
+          </div>
+        </article>
+      `).join("");
+
+      // Aktifkan preview thumbnail diam (muted) jika file video lokal tersedia di folder yang sama
+      document.querySelectorAll("[data-poster-file]").forEach((box) => {
+        const file = box.getAttribute("data-poster-file");
+        const vid = box.querySelector("video");
+        vid.muted = true;
+        vid.src = file;
+        vid.addEventListener("loadeddata", () => {
+          box.classList.add("has-video");
+          vid.play().catch(() => {});
+        }, { once: true });
+      });
+    }
+
+    filterBar.addEventListener("click", (e) => {
+      const btn = e.target.closest(".filter-btn");
+      if (!btn) return;
+      filterBar.querySelectorAll(".filter-btn").forEach((b) => b.classList.remove("active"));
+      btn.classList.add("active");
+      renderClips(btn.dataset.cat);
+    });
+
+    renderClips("All");
+
+    // Featured Reel Switcher (Video selalu muted)
+    const reelScreen = document.getElementById("reelScreen");
+    const reelVideo = document.getElementById("reelVideo");
+    const reelHudTitle = document.getElementById("reelHudTitle");
+    const nextReelBtn = document.getElementById("nextReelBtn");
+    let reelIndex = 0;
+
+    function loadFeaturedReel(idx) {
+      const clip = CLIPS[idx % CLIPS.length];
+      reelHudTitle.textContent = `${String((idx % CLIPS.length) + 1).padStart(2, "0")} · ${clip.title.toUpperCase()}`;
+      reelScreen.classList.remove("video-active");
+      reelVideo.muted = true;
+      reelVideo.src = clip.file;
+      reelVideo.onloadeddata = () => {
+        reelScreen.classList.add("video-active");
+        reelVideo.play().catch(() => {});
+      };
+    }
+
+    nextReelBtn.addEventListener("click", () => {
+      reelIndex = (reelIndex + 1) % CLIPS.length;
+      loadFeaturedReel(reelIndex);
+    });
+    loadFeaturedReel(0);
+
+    // Modal Preview (Video selalu muted)
+    const modal = document.getElementById("clipModal");
+    const modalTitle = document.getElementById("modalTitle");
+    const modalFile = document.getElementById("modalFile");
+    const modalSummary = document.getElementById("modalSummary");
+    const modalVideo = document.getElementById("modalVideo");
+    const modalVideoWrap = document.getElementById("modalVideoWrap");
+    const modalFallback = document.getElementById("modalFallback");
+    const closeModalBtn = document.getElementById("closeModal");
+
+    function openClipModal(fileName) {
+      const clip = CLIPS.find((c) => c.file === fileName);
+      if (!clip) return;
+      modalTitle.textContent = clip.title;
+      modalFile.textContent = `${clip.file} · ${clip.duration} · SUARA VIDEO DIMATIKAN`;
+      modalSummary.textContent = clip.summary;
+      modalFallback.innerHTML = `
+        <p style="font-size:13px; color:var(--muted);">
+          Letakkan file <code>${clip.file}</code> di folder yang sama dengan file HTML ini agar tayangan otomatis diputar (tanpa suara asli).
+        </p>
+      `;
+      modalVideoWrap.classList.remove("playing");
+      modalVideo.muted = true;
+      modalVideo.src = clip.file;
+      modalVideo.onloadeddata = () => {
+        modalVideoWrap.classList.add("playing");
+        modalVideo.play().catch(() => {});
+      };
+      modal.classList.add("open");
+    }
+
+    function closeModal() {
+      modal.classList.remove("open");
+      modalVideo.pause();
+      modalVideo.removeAttribute("src");
+    }
+
+    clipsGrid.addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-open-clip]");
+      if (btn) openClipModal(btn.dataset.openClip);
+    });
+
+    closeModalBtn.addEventListener("click", closeModal);
+    modal.addEventListener("click", (e) => {
+      if (e.target === modal) closeModal();
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && modal.classList.contains("open")) closeModal();
+    });
+
+    // Ambient Islamic-inspired Gentle Pad (Web Audio API — tanpa file audio eksternal)
+    let audioCtx = null;
+    let ambientTimer = null;
+    let ambientPlaying = false;
+    let masterGain = null;
+
+    const ambientBtn = document.getElementById("ambientBtn");
+    const heroAmbientBtn = document.getElementById("heroAmbientBtn");
+    const toggleAmbientCard = document.getElementById("toggleAmbientCard");
+
+    // Tangga nada bernuansa Hijaz / Maqam lembut (D4, Eb4, F#4, G4, A4, Bb4, C5, D5)
+    const HIJAZ_NOTES = [293.66, 311.13, 369.99, 392.00, 440.00, 466.16, 523.25, 587.33];
+    let stepIdx = 0;
+
+    function playSoftPadNote(freq) {
+      if (!audioCtx || !masterGain) return;
+      const now = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const osc2 = audioCtx.createOscillator();
+      const filter = audioCtx.createBiquadFilter();
+      const env = audioCtx.createGain();
+
+      osc.type = "sine";
+      osc2.type = "triangle";
+      osc.frequency.setValueAtTime(freq, now);
+      osc2.frequency.setValueAtTime(freq * 0.5, now); // oktaf bawah lembut
+
+      filter.type = "lowpass";
+      filter.frequency.setValueAtTime(780, now);
+
+      env.gain.setValueAtTime(0.0001, now);
+      env.gain.exponentialRampToValueAtTime(0.08, now + 1.1);
+      env.gain.exponentialRampToValueAtTime(0.0001, now + 4.4);
+
+      osc.connect(filter);
+      osc2.connect(filter);
+      filter.connect(env);
+      env.connect(masterGain);
+
+      osc.start(now);
+      osc2.start(now);
+      osc.stop(now + 4.6);
+      osc2.stop(now + 4.6);
+    }
+
+    function updateAmbientUI() {
+      ambientBtn.textContent = ambientPlaying ? "♪ AMBIENT: ON" : "♪ AMBIENT: OFF";
+      ambientBtn.classList.toggle("is-on", ambientPlaying);
+      ambientBtn.setAttribute("aria-pressed", String(ambientPlaying));
+      heroAmbientBtn.textContent = ambientPlaying ? "⏸ Hentikan Musik Latar" : "♪ Putar Musik Latar Tenang";
+      toggleAmbientCard.textContent = ambientPlaying ? "⏸ Matikan Musik Ambient" : "♪ Hidupkan Musik Ambient";
+    }
+
+    function toggleAmbientMusic() {
+      if (!ambientPlaying) {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (!AudioContextClass) return;
+        if (!audioCtx) {
+          audioCtx = new AudioContextClass();
+          masterGain = audioCtx.createGain();
+          masterGain.gain.value = 0.55;
+          masterGain.connect(audioCtx.destination);
+        }
+        if (audioCtx.state === "suspended") {
+          audioCtx.resume();
+        }
+        ambientPlaying = true;
+        const pattern = [0, 3, 4, 2, 1, 0, 4, 7];
+        const trigger = () => {
+          const note = HIJAZ_NOTES[pattern[stepIdx % pattern.length]];
+          playSoftPadNote(note);
+          stepIdx++;
+        };
+        trigger();
+        ambientTimer = setInterval(trigger, 2800);
+      } else {
+        ambientPlaying = false;
+        if (ambientTimer) {
+          clearInterval(ambientTimer);
+          ambientTimer = null;
+        }
+      }
+      updateAmbientUI();
+    }
+
+    ambientBtn.addEventListener("click", toggleAmbientMusic);
+    heroAmbientBtn.addEventListener("click", toggleAmbientMusic);
+    toggleAmbientCard.addEventListener("click", toggleAmbientMusic);
+
+    // Raw vs Final Slider
+    const compareStage = document.getElementById("compareStage");
+    const splitReadout = document.getElementById("splitReadout");
+    const presetButtons = document.querySelectorAll("[data-preset]");
+    let dragging = false;
+
+    function setSplit(percent) {
+      const clamped = Math.min(Math.max(Math.round(percent), 0), 100);
+      compareStage.style.setProperty("--split", `${clamped}%`);
+      compareStage.setAttribute("aria-valuenow", String(clamped));
+      splitReadout.textContent = `SPLIT: ${clamped}% RAW / ${100 - clamped}% FINAL`;
+      presetButtons.forEach((b) => {
+        b.classList.toggle("active", Number(b.dataset.preset) === clamped);
+      });
+    }
+
+    function updateSplitFromX(clientX) {
+      const rect = compareStage.getBoundingClientRect();
+      if (!rect.width) return;
+      setSplit(((clientX - rect.left) / rect.width) * 100);
+    }
+
+    compareStage.addEventListener("pointerdown", (e) => {
+      dragging = true;
+      compareStage.setPointerCapture(e.pointerId);
+      updateSplitFromX(e.clientX);
+    });
+    compareStage.addEventListener("pointermove", (e) => {
+      if (dragging) updateSplitFromX(e.clientX);
+    });
+    function endDrag(e) {
+      if (!dragging) return;
+      dragging = false;
+      if (e && e.pointerId && compareStage.hasPointerCapture(e.pointerId)) {
+        compareStage.releasePointerCapture(e.pointerId);
+      }
+    }
+    compareStage.addEventListener("pointerup", endDrag);
+    compareStage.addEventListener("pointercancel", endDrag);
+    compareStage.addEventListener("keydown", (e) => {
+      const cur = Number(compareStage.getAttribute("aria-valuenow") || 50);
+      if (e.key === "ArrowLeft") { e.preventDefault(); setSplit(cur - 5); }
+      if (e.key === "ArrowRight") { e.preventDefault(); setSplit(cur + 5); }
+    });
+    presetButtons.forEach((b) => b.addEventListener("click", () => setSplit(Number(b.dataset.preset))));
+
+    // Theme toggle
+    const themeToggle = document.getElementById("themeToggle");
+    function setTheme(theme) {
+      const isLight = theme === "light";
+      if (isLight) {
+        document.documentElement.setAttribute("data-theme", "light");
+        themeToggle.textContent = "☾ DARK";
+        themeToggle.setAttribute("aria-pressed", "true");
+      } else {
+        document.documentElement.removeAttribute("data-theme");
+        themeToggle.textContent = "☀ LIGHT";
+        themeToggle.setAttribute("aria-pressed", "false");
+      }
+    }
+    themeToggle.addEventListener("click", () => {
+      setTheme(document.documentElement.getAttribute("data-theme") === "light" ? "dark" : "light");
+    });
+
+    // Timecode & Scroll Dock
+    const tcTop = document.getElementById("tcTop");
+    const tcBottom = document.getElementById("tcBottom");
+    const scrubFill = document.getElementById("scrubFill");
+    const scrollPct = document.getElementById("scrollPct");
+    const scrubTrack = document.getElementById("scrubTrack");
+
+    function formatTC(ratio) {
+      const totalFrames = Math.floor(ratio * 30 * 240);
+      const f = totalFrames % 30;
+      const sAll = Math.floor(totalFrames / 30);
+      const s = sAll % 60;
+      const m = Math.floor(sAll / 60) % 60;
+      const h = Math.floor(sAll / 3600);
+      const p = (n) => String(n).padStart(2, "0");
+      return `${p(h)}:${p(m)}:${p(s)}:${p(f)}`;
+    }
+
+    function onScroll() {
+      const max = document.documentElement.scrollHeight - window.innerHeight;
+      const ratio = max > 0 ? Math.min(Math.max(window.scrollY / max, 0), 1) : 0;
+      const pct = Math.round(ratio * 100);
+      const tc = formatTC(ratio);
+      tcTop.textContent = tc;
+      tcBottom.textContent = tc;
+      scrubFill.style.width = `${pct}%`;
+      scrollPct.textContent = `${pct}%`;
+    }
+
+    scrubTrack.addEventListener("click", (e) => {
+      const rect = scrubTrack.getBoundingClientRect();
+      const ratio = Math.min(Math.max((e.clientX - rect.left) / rect.width, 0), 1);
+      const max = document.documentElement.scrollHeight - window.innerHeight;
+      window.scrollTo({ top: ratio * max, behavior: "smooth" });
+    });
+
+    window.addEventListener("scroll", onScroll, { passive: true });
+    onScroll();
+  </script>
+</body>
+</html>
